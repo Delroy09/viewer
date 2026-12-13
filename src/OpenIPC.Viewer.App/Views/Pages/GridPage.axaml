@@ -10,289 +10,306 @@
              x:DataType="vm:GridPageViewModel">
 
   <UserControl.Styles>
-    <!-- Narrow viewports: segment and "+ layout" labels collapse to icons. -->
-    <Style Selector="Grid.compact TextBlock.wide-only">
+    <!-- Narrow viewports (<700px): segment and "+ layout" labels collapse to icons. -->
+    <Style Selector="Grid.page-root.compact TextBlock.wide-only">
       <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="ToggleButton.keep-awake:checked Path.lucide">
-      <Setter Property="Stroke" Value="White" />
+
+    <!-- Single-row toolbar on wide desktop; cleanly wraps controls onto row 1 at 900px min width. -->
+    <Style Selector="Grid.toolbar-left">
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+    </Style>
+    <Style Selector="Grid.toolbar-bar.compact Grid.toolbar-left">
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="WrapPanel.toolbar-actions">
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Margin" Value="10,0,0,0" />
+    </Style>
+    <Style Selector="Grid.toolbar-bar.compact WrapPanel.toolbar-actions">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Margin" Value="0,8,0,0" />
     </Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" b:Adaptive.CompactBelow="700">
+  <Grid Classes="page-root" RowDefinitions="Auto,Auto,*,Auto" b:Adaptive.CompactBelow="700">
 
-    <!-- Toolbar: view mode (live / stills), then page-level tools (health,
-         fullscreen) behind a divider. -->
-    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-      <TextBlock Grid.Column="0"
-                 Text="{Binding Title}"
-                 FontSize="{StaticResource FontSizeXl}"
-                 FontWeight="SemiBold"
-                 Foreground="{StaticResource TextPrimaryBrush}"
-                 TextTrimming="CharacterEllipsis"
-                 VerticalAlignment="Center" />
+    <!-- Consolidated toolbar: title + layouts (left), view mode + grid size + tools (right). -->
+    <Border Grid.Row="0" Classes="grid-toolbar" Margin="0,0,0,8">
+      <Grid Classes="toolbar-bar" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+            b:Adaptive.CompactBelow="820">
+        <Grid Classes="toolbar-left" ColumnDefinitions="Auto,Auto,*" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding Title}"
+                     FontSize="{StaticResource FontSizeLg}"
+                     FontWeight="SemiBold"
+                     Foreground="{StaticResource TextPrimaryBrush}"
+                     TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center" />
 
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-        <!-- Multi-select toggle (camera-actions). When on, tiles show a checkbox
-             and the action bar appears once a camera is picked. -->
-        <ToggleButton IsChecked="{Binding IsSelectionMode}"
-                      IsVisible="{Binding Ui.IsAdvanced}"
-                      Padding="10,6" CornerRadius="6"
-                      VerticalAlignment="Center"
-                      Foreground="{StaticResource TextPrimaryBrush}"
-                      ToolTip.Tip="{Binding [Actions.Toolbar.SelectTooltip], Source={x:Static svc:Localizer.Instance}}">
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <Path Classes="lucide" Data="{StaticResource IconCheckSquare}"
-                  Stroke="{StaticResource TextPrimaryBrush}" Width="15" Height="15" VerticalAlignment="Center" />
-            <TextBlock Classes="wide-only" Text="{Binding [Actions.Toolbar.Select], Source={x:Static svc:Localizer.Instance}}"
-                       VerticalAlignment="Center" />
-          </StackPanel>
-        </ToggleButton>
-        <!-- Live video vs stills (periodic snapshots — cheap on big walls). -->
-        <Border Classes="segmented" VerticalAlignment="Center" IsVisible="{Binding Ui.IsAdvanced}">
-          <StackPanel Orientation="Horizontal" Spacing="2">
-            <RadioButton Classes="segment" GroupName="GridViewMode"
-                         IsChecked="{Binding LiveMode, Mode=TwoWay}"
-                         ToolTip.Tip="{Binding [Grid.Tooltip.Live], Source={x:Static svc:Localizer.Instance}}">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <Path Classes="lucide" Data="{StaticResource IconVideoCam}" Width="16" VerticalAlignment="Center" />
-                <TextBlock Classes="wide-only" VerticalAlignment="Center" Text="{Binding [Grid.Mode.Live], Source={x:Static svc:Localizer.Instance}}" />
-              </StackPanel>
-            </RadioButton>
-            <RadioButton Classes="segment" GroupName="GridViewMode"
-                         IsChecked="{Binding StillsMode, Mode=TwoWay}"
-                         ToolTip.Tip="{Binding [Grid.Tooltip.Stills], Source={x:Static svc:Localizer.Instance}}">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <Path Classes="lucide" Data="{StaticResource IconImage}" Width="14" Height="14" />
-                <TextBlock Classes="wide-only" VerticalAlignment="Center" Text="{Binding [Grid.Mode.Stills], Source={x:Static svc:Localizer.Instance}}" />
-              </StackPanel>
-            </RadioButton>
-          </StackPanel>
-        </Border>
-        <ComboBox ItemsSource="{Binding StillsIntervalOptions}"
-                  SelectedItem="{Binding StillsIntervalSeconds, Mode=TwoWay}"
-                  MinWidth="64"
-                  x:CompileBindings="False"
+          <Border Grid.Column="1" Width="1" Height="18" Margin="10,0"
                   VerticalAlignment="Center"
-                  ToolTip.Tip="{Binding [Grid.Tooltip.StillsInterval], Source={x:Static svc:Localizer.Instance}}">
-          <ComboBox.IsVisible>
-            <MultiBinding Converter="{x:Static BoolConverters.And}">
-              <Binding Path="StillsMode" />
-              <Binding Path="Ui.IsAdvanced" />
-            </MultiBinding>
-          </ComboBox.IsVisible>
-          <ComboBox.ItemTemplate>
-            <DataTemplate>
-              <TextBlock Text="{Binding StringFormat='{}{0}s'}" />
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
+                  Background="{StaticResource BorderMediumBrush}" />
 
-        <Border Width="1" Height="20" Margin="4,0" VerticalAlignment="Center"
-                IsVisible="{Binding Ui.IsAdvanced}"
-                Background="{StaticResource BorderMediumBrush}" />
-
-        <StackPanel Orientation="Horizontal" Spacing="4">
-          <Button Command="{Binding OpenHealthCommand}"
-                  IsVisible="{Binding Ui.IsAdvanced}"
-                  Padding="10,6" CornerRadius="6"
-                  Background="{StaticResource Bg2Brush}"
-                  BorderBrush="{StaticResource BorderMediumBrush}" BorderThickness="1"
-                  ToolTip.Tip="{Binding [Health.Tooltip], Source={x:Static svc:Localizer.Instance}}">
-            <Path Classes="lucide" Data="{StaticResource IconActivity}" Stroke="{StaticResource TextPrimaryBrush}" Width="14" Height="14" />
-          </Button>
-          <!-- Keep screen awake (24/7 monitoring — prevents OS display sleep / auto-lock). -->
-          <ToggleButton Classes="keep-awake"
-                        IsChecked="{Binding KeepScreenAwake, Mode=TwoWay}"
-                        Padding="10,6" CornerRadius="6"
-                        Background="{StaticResource Bg2Brush}"
-                        BorderBrush="{StaticResource BorderMediumBrush}" BorderThickness="1"
-                        ToolTip.Tip="{Binding [Grid.Tooltip.KeepAwake], Source={x:Static svc:Localizer.Instance}}">
-            <Path Classes="lucide" Data="{StaticResource IconSun}" Stroke="{StaticResource TextPrimaryBrush}" Width="14" Height="14" />
-          </ToggleButton>
-          <!-- Fullscreen / kiosk: full-bleed grid for a guard station (Phase 20). -->
-          <Button Click="OnFullscreenClick"
-                  Padding="10,6" CornerRadius="6"
-                  Background="{StaticResource Bg2Brush}"
-                  BorderBrush="{StaticResource BorderMediumBrush}" BorderThickness="1"
-                  ToolTip.Tip="{Binding [Grid.Tooltip.Fullscreen], Source={x:Static svc:Localizer.Instance}}">
-            <Path Classes="lucide" Data="{StaticResource IconMaximize}" Stroke="{StaticResource TextPrimaryBrush}" Width="14" Height="14" />
-          </Button>
-        </StackPanel>
-      </StackPanel>
-    </Grid>
-
-    <!-- Layout tabs (Phase 19.1). Per-layout actions live in the active tab's
-         "⋯" menu (also on right-click); the grid size is per layout, so its
-         picker sits on this row too. -->
-    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-      <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-        <StackPanel Orientation="Horizontal" Spacing="4">
-          <ItemsControl ItemsSource="{Binding Layouts}" x:CompileBindings="False">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal" Spacing="4" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <Border Tapped="OnTabTapped"
-                        PointerPressed="OnTabPointerPressed"
-                        PointerMoved="OnTabPointerMoved"
-                        AttachedToVisualTree="OnTabAttached"
-                        input:DragDrop.AllowDrop="True"
-                        Cursor="Hand"
-                        MinHeight="32"
-                        Padding="12,0" CornerRadius="6"
-                        BorderBrush="{StaticResource BorderMediumBrush}" BorderThickness="1">
-                  <Border.Background>
-                    <MultiBinding Converter="{x:Static conv:LayoutTabBrushConverter.Instance}">
-                      <Binding />
-                      <Binding Path="DataContext.ActiveLayout" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
-                    </MultiBinding>
-                  </Border.Background>
-                  <Border.ContextFlyout>
-                    <MenuFlyout Placement="BottomEdgeAlignedLeft" Opening="OnTabMenuOpening">
-                      <MenuItem Header="{Binding [Layouts.Tooltip.Cameras], Source={x:Static svc:Localizer.Instance}}"
-                                Click="OnTabMenuCamerasClick">
-                        <MenuItem.Icon>
-                          <Path Classes="lucide" Data="{StaticResource IconVideo}" Stroke="{StaticResource TextSecondaryBrush}" Width="14" Height="14" />
-                        </MenuItem.Icon>
-                      </MenuItem>
-                      <MenuItem Header="{Binding [Common.Rename], Source={x:Static svc:Localizer.Instance}}"
-                                Click="OnTabMenuRenameClick">
-                        <MenuItem.Icon>
-                          <Path Classes="lucide" Data="{StaticResource IconEdit}" Stroke="{StaticResource TextSecondaryBrush}" Width="14" Height="14" />
-                        </MenuItem.Icon>
-                      </MenuItem>
-                      <Separator />
-                      <MenuItem Tag="delete"
-                                Header="{Binding [Common.Delete], Source={x:Static svc:Localizer.Instance}}"
-                                Foreground="{StaticResource DangerBrush}"
-                                Click="OnTabMenuDeleteClick">
-                        <MenuItem.Icon>
-                          <Path Classes="lucide" Data="{StaticResource IconTrash}" Stroke="{StaticResource DangerBrush}" Width="14" Height="14" />
-                        </MenuItem.Icon>
-                      </MenuItem>
-                    </MenuFlyout>
-                  </Border.ContextFlyout>
-                  <StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock Text="{Binding Name}"
-                               Foreground="{StaticResource TextPrimaryBrush}"
-                               VerticalAlignment="Center" />
-                    <Button Classes="chip-icon"
-                            Margin="0,0,-6,0"
-                            Click="OnTabMoreClick"
-                            ToolTip.Tip="{Binding [Layouts.Tooltip.Menu], Source={x:Static svc:Localizer.Instance}}">
-                      <Button.IsVisible>
-                        <MultiBinding Converter="{x:Static conv:LayoutTabIsActiveConverter.Instance}">
+          <ScrollViewer Grid.Column="2"
+                        HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Disabled">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <ItemsControl ItemsSource="{Binding Layouts}" x:CompileBindings="False">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="4" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Tapped="OnTabTapped"
+                            PointerPressed="OnTabPointerPressed"
+                            PointerMoved="OnTabPointerMoved"
+                            AttachedToVisualTree="OnTabAttached"
+                            input:DragDrop.AllowDrop="True"
+                            Cursor="Hand"
+                            Height="32"
+                            Padding="10,0" CornerRadius="6"
+                            BorderBrush="{StaticResource BorderMediumBrush}" BorderThickness="1">
+                      <Border.Background>
+                        <MultiBinding Converter="{x:Static conv:LayoutTabBrushConverter.Instance}">
                           <Binding />
                           <Binding Path="DataContext.ActiveLayout" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
                         </MultiBinding>
-                      </Button.IsVisible>
-                      <Path Classes="lucide" Data="{StaticResource IconEllipsis}"
-                            Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="2"
-                            Width="14" VerticalAlignment="Center" />
-                    </Button>
-                  </StackPanel>
-                </Border>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+                      </Border.Background>
+                      <Border.ContextFlyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedLeft" Opening="OnTabMenuOpening">
+                          <MenuItem Header="{Binding [Layouts.Tooltip.Cameras], Source={x:Static svc:Localizer.Instance}}"
+                                    Click="OnTabMenuCamerasClick">
+                            <MenuItem.Icon>
+                              <Path Classes="lucide" Data="{StaticResource IconVideo}" Stroke="{StaticResource TextSecondaryBrush}" Width="14" Height="14" />
+                            </MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="{Binding [Common.Rename], Source={x:Static svc:Localizer.Instance}}"
+                                    Click="OnTabMenuRenameClick">
+                            <MenuItem.Icon>
+                              <Path Classes="lucide" Data="{StaticResource IconEdit}" Stroke="{StaticResource TextSecondaryBrush}" Width="14" Height="14" />
+                            </MenuItem.Icon>
+                          </MenuItem>
+                          <Separator />
+                          <MenuItem Tag="delete"
+                                    Header="{Binding [Common.Delete], Source={x:Static svc:Localizer.Instance}}"
+                                    Foreground="{StaticResource DangerBrush}"
+                                    Click="OnTabMenuDeleteClick">
+                            <MenuItem.Icon>
+                              <Path Classes="lucide" Data="{StaticResource IconTrash}" Stroke="{StaticResource DangerBrush}" Width="14" Height="14" />
+                            </MenuItem.Icon>
+                          </MenuItem>
+                        </MenuFlyout>
+                      </Border.ContextFlyout>
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Panel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}"
+                                     Foreground="White" FontWeight="SemiBold"
+                                     IsVisible="{Binding #TabMoreBtn.IsVisible}"
+                                     VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Name}"
+                                     Foreground="{StaticResource TextPrimaryBrush}"
+                                     IsVisible="{Binding !#TabMoreBtn.IsVisible}"
+                                     VerticalAlignment="Center" />
+                        </Panel>
+                        <Button x:Name="TabMoreBtn" Classes="chip-icon"
+                                Margin="0,0,-4,0"
+                                Click="OnTabMoreClick"
+                                ToolTip.Tip="{Binding [Layouts.Tooltip.Menu], Source={x:Static svc:Localizer.Instance}}">
+                          <Button.IsVisible>
+                            <MultiBinding Converter="{x:Static conv:LayoutTabIsActiveConverter.Instance}">
+                              <Binding />
+                              <Binding Path="DataContext.ActiveLayout" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                            </MultiBinding>
+                          </Button.IsVisible>
+                          <Path Classes="lucide" Data="{StaticResource IconEllipsis}"
+                                Stroke="White" StrokeThickness="2"
+                                Width="14" VerticalAlignment="Center" />
+                        </Button>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
 
-          <Button Command="{Binding AddLayoutCommand}"
-                  MinHeight="32" Padding="10,0" CornerRadius="6"
-                  Background="Transparent"
-                  BorderBrush="{StaticResource BorderMediumBrush}" BorderThickness="1"
-                  ToolTip.Tip="{Binding [Layouts.Tooltip.Add], Source={x:Static svc:Localizer.Instance}}">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <Path Classes="lucide" Data="{StaticResource IconPlus}" Stroke="{StaticResource TextSecondaryBrush}" Width="14" Height="14" />
-              <TextBlock Classes="wide-only" VerticalAlignment="Center"
-                         Text="{Binding [Layouts.Add], Source={x:Static svc:Localizer.Instance}}"
-                         Foreground="{StaticResource TextSecondaryBrush}" />
+              <Button Classes="grid-tool"
+                      Command="{Binding AddLayoutCommand}"
+                      ToolTip.Tip="{Binding [Layouts.Tooltip.Add], Source={x:Static svc:Localizer.Instance}}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Path Classes="lucide" Data="{StaticResource IconPlus}" Stroke="{StaticResource TextSecondaryBrush}" Width="14" Height="14" />
+                  <TextBlock Classes="wide-only" VerticalAlignment="Center"
+                             Text="{Binding [Layouts.Add], Source={x:Static svc:Localizer.Instance}}"
+                             Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+              </Button>
             </StackPanel>
-          </Button>
-        </StackPanel>
-      </ScrollViewer>
+          </ScrollViewer>
+        </Grid>
 
-      <!-- Grid size of the active layout: one button showing the current shape,
-           the full 1×1…8×8 choice in its menu. -->
-      <Button Grid.Column="1"
-              Margin="8,0,0,0" MinHeight="32" Padding="10,0" CornerRadius="6"
-              Background="{StaticResource Bg2Brush}"
-              BorderBrush="{StaticResource BorderMediumBrush}" BorderThickness="1"
-              ToolTip.Tip="{Binding [Grid.Tooltip.GridSize], Source={x:Static svc:Localizer.Instance}}">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <Path Classes="lucide" Data="{Binding LayoutSize, Converter={x:Static conv:GridSizeIconConverter.Instance}}"
-                Stroke="{StaticResource TextPrimaryBrush}" Width="14" Height="14" />
-          <TextBlock Text="{Binding LayoutSizeLabel}" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
-          <Path Classes="lucide" Data="{StaticResource IconChevronDown}"
-                Stroke="{StaticResource TextSecondaryBrush}" Width="10" VerticalAlignment="Center" />
-        </StackPanel>
-        <Button.Flyout>
-          <MenuFlyout Placement="BottomEdgeAlignedRight">
-            <MenuItem Header="1×1" Command="{Binding SetLayoutCommand}" CommandParameter="1">
-              <MenuItem.Icon>
-                <Path Classes="lucide" Data="{StaticResource IconGrid1}" Width="14" Height="14"
-                      Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=1}" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="2×2" Command="{Binding SetLayoutCommand}" CommandParameter="2">
-              <MenuItem.Icon>
-                <Path Classes="lucide" Data="{StaticResource IconGrid2}" Width="14" Height="14"
-                      Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=2}" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="3×3" Command="{Binding SetLayoutCommand}" CommandParameter="3">
-              <MenuItem.Icon>
-                <Path Classes="lucide" Data="{StaticResource IconGrid3}" Width="14" Height="14"
-                      Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=3}" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="4×4" Command="{Binding SetLayoutCommand}" CommandParameter="4">
-              <MenuItem.Icon>
-                <Path Classes="lucide" Data="{StaticResource IconGrid4}" Width="14" Height="14"
-                      Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=4}" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="5×5" Command="{Binding SetLayoutCommand}" CommandParameter="5">
-              <MenuItem.Icon>
-                <Path Classes="lucide" Data="{StaticResource IconGrid5}" Width="14" Height="14"
-                      Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=5}" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="6×6" Command="{Binding SetLayoutCommand}" CommandParameter="6">
-              <MenuItem.Icon>
-                <Path Classes="lucide" Data="{StaticResource IconGrid5}" Width="14" Height="14"
-                      Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=6}" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="7×7" Command="{Binding SetLayoutCommand}" CommandParameter="7">
-              <MenuItem.Icon>
-                <Path Classes="lucide" Data="{StaticResource IconGrid5}" Width="14" Height="14"
-                      Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=7}" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="8×8" Command="{Binding SetLayoutCommand}" CommandParameter="8">
-              <MenuItem.Icon>
-                <Path Classes="lucide" Data="{StaticResource IconGrid5}" Width="14" Height="14"
-                      Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=8}" />
-              </MenuItem.Icon>
-            </MenuItem>
-          </MenuFlyout>
-        </Button.Flyout>
-      </Button>
-    </Grid>
+        <WrapPanel Classes="toolbar-actions" Orientation="Horizontal" ItemSpacing="6" LineSpacing="6"
+                   VerticalAlignment="Center">
+          <!-- Multi-select toggle (camera-actions). -->
+          <ToggleButton Classes="grid-tool"
+                        IsChecked="{Binding IsSelectionMode}"
+                        IsVisible="{Binding Ui.IsAdvanced}"
+                        VerticalAlignment="Center"
+                        ToolTip.Tip="{Binding [Actions.Toolbar.SelectTooltip], Source={x:Static svc:Localizer.Instance}}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="lucide" Data="{StaticResource IconCheckSquare}"
+                    Width="14" Height="14" VerticalAlignment="Center" />
+              <TextBlock Classes="wide-only" Text="{Binding [Actions.Toolbar.Select], Source={x:Static svc:Localizer.Instance}}"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+          </ToggleButton>
+
+          <!-- Live video vs stills (periodic snapshots — cheap on big walls). -->
+          <Border Classes="segmented grid-segmented" VerticalAlignment="Center" IsVisible="{Binding Ui.IsAdvanced}">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <RadioButton Classes="segment" GroupName="GridViewMode"
+                           IsChecked="{Binding LiveMode, Mode=TwoWay}"
+                           ToolTip.Tip="{Binding [Grid.Tooltip.Live], Source={x:Static svc:Localizer.Instance}}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Path Classes="lucide" Data="{StaticResource IconVideoCam}" Width="15" VerticalAlignment="Center" />
+                  <TextBlock Classes="wide-only" VerticalAlignment="Center" Text="{Binding [Grid.Mode.Live], Source={x:Static svc:Localizer.Instance}}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="GridViewMode"
+                           IsChecked="{Binding StillsMode, Mode=TwoWay}"
+                           ToolTip.Tip="{Binding [Grid.Tooltip.Stills], Source={x:Static svc:Localizer.Instance}}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Path Classes="lucide" Data="{StaticResource IconImage}" Width="14" Height="14" />
+                  <TextBlock Classes="wide-only" VerticalAlignment="Center" Text="{Binding [Grid.Mode.Stills], Source={x:Static svc:Localizer.Instance}}" />
+                </StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </Border>
+
+          <ComboBox Classes="grid-tool-combo"
+                    ItemsSource="{Binding StillsIntervalOptions}"
+                    SelectedItem="{Binding StillsIntervalSeconds, Mode=TwoWay}"
+                    x:CompileBindings="False"
+                    VerticalAlignment="Center"
+                    ToolTip.Tip="{Binding [Grid.Tooltip.StillsInterval], Source={x:Static svc:Localizer.Instance}}">
+            <ComboBox.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="StillsMode" />
+                <Binding Path="Ui.IsAdvanced" />
+              </MultiBinding>
+            </ComboBox.IsVisible>
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding StringFormat='{}{0}s'}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+
+          <!-- Grid size of the active layout: 1×1…8×8 choice in its menu. -->
+          <Button Classes="grid-tool"
+                  ToolTip.Tip="{Binding [Grid.Tooltip.GridSize], Source={x:Static svc:Localizer.Instance}}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="lucide" Data="{Binding LayoutSize, Converter={x:Static conv:GridSizeIconConverter.Instance}}"
+                    Stroke="{StaticResource TextPrimaryBrush}" Width="14" Height="14" />
+              <TextBlock Text="{Binding LayoutSizeLabel}" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+              <Path Classes="lucide" Data="{StaticResource IconChevronDown}"
+                    Stroke="{StaticResource TextSecondaryBrush}" Width="10" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="1×1" Command="{Binding SetLayoutCommand}" CommandParameter="1">
+                  <MenuItem.Icon>
+                    <Path Classes="lucide" Data="{StaticResource IconGrid1}" Width="14" Height="14"
+                          Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=1}" />
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="2×2" Command="{Binding SetLayoutCommand}" CommandParameter="2">
+                  <MenuItem.Icon>
+                    <Path Classes="lucide" Data="{StaticResource IconGrid2}" Width="14" Height="14"
+                          Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=2}" />
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="3×3" Command="{Binding SetLayoutCommand}" CommandParameter="3">
+                  <MenuItem.Icon>
+                    <Path Classes="lucide" Data="{StaticResource IconGrid3}" Width="14" Height="14"
+                          Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=3}" />
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="4×4" Command="{Binding SetLayoutCommand}" CommandParameter="4">
+                  <MenuItem.Icon>
+                    <Path Classes="lucide" Data="{StaticResource IconGrid4}" Width="14" Height="14"
+                          Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=4}" />
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="5×5" Command="{Binding SetLayoutCommand}" CommandParameter="5">
+                  <MenuItem.Icon>
+                    <Path Classes="lucide" Data="{StaticResource IconGrid5}" Width="14" Height="14"
+                          Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=5}" />
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="6×6" Command="{Binding SetLayoutCommand}" CommandParameter="6">
+                  <MenuItem.Icon>
+                    <Path Classes="lucide" Data="{StaticResource IconGrid5}" Width="14" Height="14"
+                          Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=6}" />
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="7×7" Command="{Binding SetLayoutCommand}" CommandParameter="7">
+                  <MenuItem.Icon>
+                    <Path Classes="lucide" Data="{StaticResource IconGrid5}" Width="14" Height="14"
+                          Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=7}" />
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="8×8" Command="{Binding SetLayoutCommand}" CommandParameter="8">
+                  <MenuItem.Icon>
+                    <Path Classes="lucide" Data="{StaticResource IconGrid5}" Width="14" Height="14"
+                          Stroke="{Binding LayoutSize, Converter={x:Static conv:GridSizeBrushConverter.Instance}, ConverterParameter=8}" />
+                  </MenuItem.Icon>
+                </MenuItem>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+
+          <Border Width="1" Height="18" Margin="2,0" VerticalAlignment="Center"
+                  Background="{StaticResource BorderMediumBrush}" />
+
+          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Button Classes="grid-tool grid-tool-icon"
+                    Command="{Binding OpenHealthCommand}"
+                    IsVisible="{Binding Ui.IsAdvanced}"
+                    ToolTip.Tip="{Binding [Health.Tooltip], Source={x:Static svc:Localizer.Instance}}">
+              <Path Classes="lucide" Data="{StaticResource IconActivity}" Stroke="{StaticResource TextPrimaryBrush}" Width="14" Height="14" />
+            </Button>
+            <!-- Keep screen awake (24/7 monitoring — prevents OS display sleep / auto-lock). -->
+            <ToggleButton Classes="grid-tool grid-tool-icon"
+                          IsChecked="{Binding KeepScreenAwake, Mode=TwoWay}"
+                          ToolTip.Tip="{Binding [Grid.Tooltip.KeepAwake], Source={x:Static svc:Localizer.Instance}}">
+              <Path Classes="lucide" Data="{StaticResource IconSun}" Width="14" Height="14" />
+            </ToggleButton>
+            <!-- Fullscreen / kiosk: full-bleed grid for a guard station (Phase 20). -->
+            <Button Classes="grid-tool grid-tool-icon"
+                    Click="OnFullscreenClick"
+                    ToolTip.Tip="{Binding [Grid.Tooltip.Fullscreen], Source={x:Static svc:Localizer.Instance}}">
+              <Path Classes="lucide" Data="{StaticResource IconMaximize}" Stroke="{StaticResource TextPrimaryBrush}" Width="14" Height="14" />
+            </Button>
+          </StackPanel>
+        </WrapPanel>
+      </Grid>
+    </Border>
 
     <!-- Action bar (camera-actions). Visible while picking cameras; runs a
-         global SSH action across the selection. Laid out as a WrapPanel, not a
-         four-column Grid: on a phone the fixed columns pushed the "define
-         actions in Settings" hint off the right edge, so selection mode looked
-         like it offered nothing at all. -->
-    <Border Grid.Row="2" IsVisible="{Binding ActionBarVisible}"
+         global SSH action across the selection. -->
+    <Border Grid.Row="1" IsVisible="{Binding ActionBarVisible}"
             Background="{StaticResource Bg2Brush}"
-            BorderBrush="{StaticResource BorderMediumBrush}" BorderThickness="1"
-            CornerRadius="8" Padding="10,8" Margin="0,0,0,12">
+            BorderBrush="{StaticResource BorderWeakBrush}" BorderThickness="1"
+            CornerRadius="10" Padding="10,8" Margin="0,0,0,8">
       <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="8">
         <TextBlock Text="{Binding SelectedLabel}"
                    IsVisible="{Binding HasSelection}"
@@ -354,266 +371,285 @@
       </WrapPanel>
     </Border>
 
-    <!-- Grid -->
-    <ItemsControl Grid.Row="3" ItemsSource="{Binding Slots}" x:CompileBindings="False">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate>
-          <UniformGrid Columns="{Binding Columns}" Rows="{Binding Rows}" />
-        </ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate>
-          <Border Classes="grid-slot"
-                  input:DragDrop.AllowDrop="True"
-                  AttachedToVisualTree="OnSlotAttached">
-            <Grid>
-              <!-- Empty placeholder -->
-              <Border Classes="tile-empty"
-                      IsVisible="{Binding ., Converter={x:Static ObjectConverters.IsNull}}">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
-                  <Path Classes="lucide" Data="{StaticResource IconVideoCam}"
-                        Stroke="{StaticResource TextTertiaryBrush}"
-                        Width="20" Height="20" Opacity="0.75" HorizontalAlignment="Center" />
-                  <TextBlock Text="{Binding [Grid.EmptySlot], Source={x:Static svc:Localizer.Instance}}"
-                             HorizontalAlignment="Center"
-                             Foreground="{StaticResource TextTertiaryBrush}"
-                             FontSize="{StaticResource FontSizeSm}" />
-                </StackPanel>
-              </Border>
+    <!-- Recessed workspace tray for clear Light/Dark surface hierarchy -->
+    <Border Grid.Row="2" Classes="grid-workspace">
+      <ItemsControl ItemsSource="{Binding Slots}" x:CompileBindings="False">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding Columns}" Rows="{Binding Rows}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="grid-slot"
+                    input:DragDrop.AllowDrop="True"
+                    AttachedToVisualTree="OnSlotAttached">
+              <Grid>
+                <!-- Empty placeholder -->
+                <Border Classes="tile-empty"
+                        IsVisible="{Binding ., Converter={x:Static ObjectConverters.IsNull}}">
+                  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                    <Border Classes="tile-empty-badge" HorizontalAlignment="Center">
+                      <Path Classes="lucide" Data="{StaticResource IconVideoCam}"
+                            Stroke="{StaticResource TextSecondaryBrush}"
+                            Width="16" Height="16" Opacity="0.8"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="{Binding [Grid.EmptySlot], Source={x:Static svc:Localizer.Instance}}"
+                               HorizontalAlignment="Center"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Opacity="0.85"
+                               FontSize="{StaticResource FontSizeSm}" />
+                  </StackPanel>
+                </Border>
 
-              <!-- Tile -->
-              <ContentControl Content="{Binding}"
-                              IsVisible="{Binding ., Converter={x:Static ObjectConverters.IsNotNull}}">
-                <ContentControl.ContentTemplate>
-                  <DataTemplate DataType="vm:CameraTileViewModel">
-                    <!-- Focusable + KeyDown: a TV remote (no touch) reaches the tile with the
-                         D-pad and opens the camera with OK. -->
-                    <Grid Classes="tile-host"
-                          Cursor="Hand"
-                          Background="Transparent"
-                          Focusable="True"
-                          KeyDown="OnTileKeyDown"
-                          Tapped="OnTileTapped"
-                          PointerPressed="OnTilePointerPressed"
-                          PointerMoved="OnTilePointerMoved">
-                      <controls:RtspVideoView Session="{Binding Session}"
-                                              IsVisible="{Binding !StillsMode}" />
+                <!-- Tile -->
+                <ContentControl Content="{Binding}"
+                                IsVisible="{Binding ., Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate DataType="vm:CameraTileViewModel">
+                      <!-- Focusable + KeyDown: a TV remote (no touch) reaches the tile with the
+                           D-pad and opens the camera with OK. -->
+                      <Grid Classes="tile-host"
+                            Cursor="Hand"
+                            Focusable="True"
+                            KeyDown="OnTileKeyDown"
+                            Tapped="OnTileTapped"
+                            PointerPressed="OnTilePointerPressed"
+                            PointerMoved="OnTilePointerMoved">
+                        <controls:RtspVideoView Session="{Binding Session}"
+                                                IsVisible="{Binding !StillsMode}" />
 
-                      <!-- Stills mode: periodic HTTP snapshot instead of live video. -->
-                      <Image Source="{Binding StillFrame}"
-                             Stretch="Uniform"
-                             IsVisible="{Binding StillsMode}" />
+                        <!-- Stills mode: periodic HTTP snapshot instead of live video. -->
+                        <Image Source="{Binding StillFrame}"
+                               Stretch="Uniform"
+                               IsVisible="{Binding StillsMode}" />
 
-                      <!-- AI detection boxes (Phase 15.5), above the video. -->
-                      <controls:DetectionOverlay Detections="{Binding Detections}"
-                                                 ShowBoxes="{Binding AnalyticsEnabled}"
-                                                 SourceAspect="{Binding SourceAspect}"
-                                                 IsHitTestVisible="False" />
+                        <!-- AI detection boxes (Phase 15.5), above the video. -->
+                        <controls:DetectionOverlay Detections="{Binding Detections}"
+                                                   ShowBoxes="{Binding AnalyticsEnabled}"
+                                                   SourceAspect="{Binding SourceAspect}"
+                                                   IsHitTestVisible="False" />
 
-                      <!-- Selection highlight ring (camera-actions multi-select). -->
-                      <Border IsVisible="{Binding IsSelected}" IsHitTestVisible="False"
-                              BorderBrush="{StaticResource AccentBrush}" BorderThickness="3"
-                              CornerRadius="7">
-                        <Border Background="{StaticResource AccentBrush}" Opacity="0.18" CornerRadius="5" />
-                      </Border>
-
-                      <!-- Center select indicator, shown only in selection mode. -->
-                      <Panel IsVisible="{Binding IsSelectionMode}" IsHitTestVisible="False"
-                             HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Width="44" Height="44" CornerRadius="22"
-                                BorderBrush="White" BorderThickness="2" Background="#40000000" />
-                        <Border Width="44" Height="44" CornerRadius="22"
-                                Background="{StaticResource AccentBrush}"
-                                IsVisible="{Binding IsSelected}">
-                          <Path Classes="lucide" Data="{StaticResource IconCheck}"
-                                Stroke="White" StrokeThickness="2.5"
-                                Width="20" Height="20"
-                                HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <!-- Top and bottom edge gradient scrims keep overlays crisp without boxy cards. -->
+                        <Border VerticalAlignment="Top" Height="52" IsHitTestVisible="False">
+                          <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                              <GradientStop Color="#CC000000" Offset="0" />
+                              <GradientStop Color="#AD000000" Offset="0.45" />
+                              <GradientStop Color="#00000000" Offset="1" />
+                            </LinearGradientBrush>
+                          </Border.Background>
                         </Border>
-                      </Panel>
+                        <Border VerticalAlignment="Bottom" Height="44" IsHitTestVisible="False">
+                          <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                              <GradientStop Color="#00000000" Offset="0" />
+                              <GradientStop Color="#73000000" Offset="0.45" />
+                              <GradientStop Color="#BF000000" Offset="1" />
+                            </LinearGradientBrush>
+                          </Border.Background>
+                        </Border>
 
-                      <!-- Top overlay row: name + remote-access path badge (left), state badge (right). -->
-                      <Grid VerticalAlignment="Top" Margin="6"
-                            ColumnDefinitions="*,Auto" ColumnSpacing="6"
-                            IsHitTestVisible="False">
-                        <StackPanel Grid.Column="0" Spacing="4" HorizontalAlignment="Left">
-                          <Border Classes="tile-pill" HorizontalAlignment="Left">
+                        <!-- Selection highlight ring (camera-actions multi-select). -->
+                        <Border IsVisible="{Binding IsSelected}" IsHitTestVisible="False"
+                                BorderBrush="{StaticResource AccentBrush}" BorderThickness="3"
+                                CornerRadius="7">
+                          <Border Background="{StaticResource AccentBrush}" Opacity="0.18" CornerRadius="5" />
+                        </Border>
+
+                        <!-- Center select indicator, shown only in selection mode. -->
+                        <Panel IsVisible="{Binding IsSelectionMode}" IsHitTestVisible="False"
+                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                          <Border Width="44" Height="44" CornerRadius="22"
+                                  BorderBrush="White" BorderThickness="2" Background="#40000000" />
+                          <Border Width="44" Height="44" CornerRadius="22"
+                                  Background="{StaticResource AccentBrush}"
+                                  IsVisible="{Binding IsSelected}">
+                            <Path Classes="lucide" Data="{StaticResource IconCheck}"
+                                  Stroke="White" StrokeThickness="2.5"
+                                  Width="20" Height="20"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+                        </Panel>
+
+                        <!-- Top overlay row: name + remote-access path + cloud last event (left), state badge (right). -->
+                        <Grid VerticalAlignment="Top" Margin="8,6"
+                              ColumnDefinitions="*,Auto" ColumnSpacing="6"
+                              IsHitTestVisible="False">
+                          <StackPanel Grid.Column="0" Spacing="4" HorizontalAlignment="Left">
                             <TextBlock Text="{Binding Name}" Foreground="White"
                                        FontSize="12.5" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" MaxLines="1" />
-                          </Border>
-                          <Border Classes="tile-badge" Background="{StaticResource AccentBrush}"
-                                  HorizontalAlignment="Left"
-                                  IsVisible="{Binding ShowPathBadge}">
-                            <TextBlock Text="{Binding PathBadge}" Foreground="White"
+                            <Border Classes="tile-badge" Background="{StaticResource AccentBrush}"
+                                    HorizontalAlignment="Left"
+                                    IsVisible="{Binding ShowPathBadge}">
+                              <TextBlock Text="{Binding PathBadge}" Foreground="White"
+                                         FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="SemiBold"
+                                         TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </Border>
+                            <Border Classes="tile-pill"
+                                    HorizontalAlignment="Left"
+                                    IsVisible="{Binding HasCloudLastEvent}">
+                              <TextBlock Text="{Binding CloudLastEventBadge}" Foreground="White"
+                                         FontFamily="{StaticResource FontMono}" FontSize="10"
+                                         TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </Border>
+                          </StackPanel>
+
+                          <Border Grid.Column="1" VerticalAlignment="Top" Classes="tile-badge"
+                                  Background="{Binding Status, Converter={x:Static conv:CameraStatusColorConverter.Instance}}">
+                            <TextBlock Text="{Binding StateLabel}" Foreground="White"
                                        FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="SemiBold" />
                           </Border>
-                          <Border Classes="tile-pill"
-                                  HorizontalAlignment="Left"
-                                  IsVisible="{Binding HasCloudLastEvent}">
-                            <TextBlock Text="{Binding CloudLastEventBadge}" Foreground="White"
-                                       FontFamily="{StaticResource FontMono}" FontSize="10"
-                                       TextTrimming="CharacterEllipsis" MaxLines="1" />
-                          </Border>
-                        </StackPanel>
+                        </Grid>
 
-                        <Border Grid.Column="1" VerticalAlignment="Top" Classes="tile-badge"
-                                Background="{Binding Status, Converter={x:Static conv:CameraStatusColorConverter.Instance}}">
-                          <TextBlock Text="{Binding StateLabel}" Foreground="White"
-                                     FontFamily="{StaticResource FontMono}" FontSize="10" FontWeight="SemiBold" />
-                        </Border>
-                      </Grid>
-
-                      <!-- Bottom overlay row: snapshot + listen (left) and detections / stats (right),
-                           laid out in one row so pills never collide on dense grids. -->
-                      <Grid VerticalAlignment="Bottom" Margin="6"
-                            ColumnDefinitions="Auto,*" ColumnSpacing="4">
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4"
-                                    VerticalAlignment="Bottom">
-                          <!-- HD snapshot. The tile streams SD, but the service grabs an HD source. -->
-                          <Button Classes="tile-action"
-                                  Command="{Binding SnapshotCommand}"
-                                  IsVisible="{Binding !IsFailed}"
-                                  ToolTip.Tip="{Binding [Tile.Snapshot], Source={x:Static svc:Localizer.Instance}}">
-                            <Viewbox Width="14" Height="14"
-                                     Stretch="Uniform"
-                                     HorizontalAlignment="Center"
-                                     VerticalAlignment="Center">
-                              <Canvas Width="24" Height="24">
-                                <Path Classes="lucide" Stretch="None" StrokeThickness="2"
-                                      Data="{StaticResource IconCamera}"
-                                      Stroke="White" />
-                              </Canvas>
-                            </Viewbox>
-                          </Button>
-
-                          <!-- Listen toggle (Phase 17): makes this tile the single audio source. -->
-                          <Button Classes="tile-action"
-                                  Classes.listening="{Binding IsListening}"
-                                  Command="{Binding ToggleListenCommand}"
-                                  IsVisible="{Binding AudioAvailable}"
-                                  ToolTip.Tip="{Binding [CameraPage.Tooltip.Listen], Source={x:Static svc:Localizer.Instance}}">
-                            <Viewbox Width="14" Height="14"
-                                     Stretch="Uniform"
-                                     HorizontalAlignment="Center"
-                                     VerticalAlignment="Center">
-                              <Canvas Width="24" Height="24">
-                                <Path Classes="lucide" Stretch="None" StrokeThickness="2"
-                                      Data="{StaticResource IconVolume}"
-                                      Stroke="White"
-                                      IsVisible="{Binding IsListening}" />
-                                <Path Classes="lucide" Stretch="None" StrokeThickness="2"
-                                      Data="{StaticResource IconVolumeMuted}"
-                                      Stroke="White"
-                                      IsVisible="{Binding !IsListening}" />
-                              </Canvas>
-                            </Viewbox>
-                          </Button>
-                        </StackPanel>
-
-                        <DockPanel Grid.Column="1" LastChildFill="True" IsHitTestVisible="False"
-                                   VerticalAlignment="Bottom">
-                          <Border DockPanel.Dock="Left" Classes="tile-pill"
-                                  HorizontalAlignment="Left" VerticalAlignment="Bottom"
-                                  MaxWidth="110"
-                                  Margin="0,0,4,0"
-                                  IsVisible="{Binding HasDetections}">
-                            <TextBlock Text="{Binding DetectionCounter}" Foreground="White"
-                                       FontSize="11" FontWeight="Medium"
-                                       TextTrimming="CharacterEllipsis" MaxLines="1" />
-                          </Border>
-
-                          <Border Classes="tile-pill"
-                                  HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                  IsVisible="{Binding HasStats}">
-                            <TextBlock Text="{Binding StatsLabel}"
-                                       FontFamily="{StaticResource FontMono}" FontSize="10" Foreground="White"
-                                       TextTrimming="CharacterEllipsis" MaxLines="1" />
-                          </Border>
-                        </DockPanel>
-                      </Grid>
-
-                      <!-- Brief "captured" flash. -->
-                      <Border IsVisible="{Binding SnapshotFlash}" Background="#50FFFFFF"
-                              IsHitTestVisible="False" />
-
-                      <!-- Connecting / reconnecting dim overlay with spinner. -->
-                      <Border IsVisible="{Binding IsConnecting}" Background="#80000000">
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
-                          <ProgressBar IsIndeterminate="True" Width="110" />
-                          <TextBlock Text="{Binding ConnectingLabel}"
-                                     Foreground="#CCFFFFFF"
-                                     FontSize="{StaticResource FontSizeSm}"
-                                     HorizontalAlignment="Center" />
-                        </StackPanel>
-                      </Border>
-
-                      <!-- Interactive error cell — reason + Retry / Close. -->
-                      <Border IsVisible="{Binding IsFailed}" Background="#A4000000">
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
-                                    Spacing="8" Margin="12" MaxWidth="320">
-                          <Path Classes="lucide" Data="{StaticResource IconPlugOff}"
-                                Stroke="{StaticResource DangerBrush}" Width="26" Height="26"
-                                HorizontalAlignment="Center" />
-                          <TextBlock Text="{Binding [Stream.Disconnected], Source={x:Static svc:Localizer.Instance}}"
-                                     Foreground="White"
-                                     FontSize="{StaticResource FontSizeBase}"
-                                     FontWeight="Medium"
-                                     HorizontalAlignment="Center" />
-                          <TextBlock Text="{Binding ErrorDetail}"
-                                     Foreground="#B3FFFFFF"
-                                     FontFamily="{StaticResource FontMono}"
-                                     FontSize="11"
-                                     TextWrapping="Wrap"
-                                     TextAlignment="Center"
-                                     HorizontalAlignment="Center" />
-                          <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8"
-                                     HorizontalAlignment="Center" Margin="0,4,0,0">
-                            <Button Content="{Binding [Common.Retry], Source={x:Static svc:Localizer.Instance}}"
-                                    Command="{Binding RetryCommand}"
-                                    Background="{StaticResource AccentBrush}" Foreground="White"
-                                    CornerRadius="6" Padding="13,6" FontSize="12" />
-                            <Button Command="{Binding ToggleListenCommand}"
-                                    IsVisible="{Binding IsListening}"
-                                    ToolTip.Tip="{Binding [CameraPage.Tooltip.Mute], Source={x:Static svc:Localizer.Instance}}"
-                                    Background="Transparent"
-                                    BorderBrush="#66FFFFFF" BorderThickness="1"
-                                    Foreground="#E6FFFFFF"
-                                    CornerRadius="6" Padding="11,6" FontSize="12">
-                              <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Classes="lucide" Data="{StaticResource IconVolumeMuted}"
-                                      Stroke="#E6FFFFFF" Width="13" Height="13" VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding [CameraPage.Tooltip.Mute], Source={x:Static svc:Localizer.Instance}}"
-                                           VerticalAlignment="Center" />
-                              </StackPanel>
+                        <!-- Bottom overlay row: snapshot + listen (left) and detections / stats (right). -->
+                        <Grid VerticalAlignment="Bottom" Margin="6"
+                              ColumnDefinitions="Auto,*" ColumnSpacing="4">
+                          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4"
+                                      VerticalAlignment="Bottom">
+                            <!-- HD snapshot. The tile streams SD, but the service grabs an HD source. -->
+                            <Button Classes="tile-action"
+                                    Command="{Binding SnapshotCommand}"
+                                    IsVisible="{Binding !IsFailed}"
+                                    ToolTip.Tip="{Binding [Tile.Snapshot], Source={x:Static svc:Localizer.Instance}}">
+                              <Viewbox Width="14" Height="14"
+                                       Stretch="Uniform"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                  <Path Classes="lucide" Stretch="None" StrokeThickness="2"
+                                        Data="{StaticResource IconCamera}"
+                                        Stroke="White" />
+                                </Canvas>
+                              </Viewbox>
                             </Button>
-                            <Button Content="{Binding [Common.Close], Source={x:Static svc:Localizer.Instance}}"
-                                    Command="{Binding CloseCommand}"
-                                    Background="Transparent"
-                                    BorderBrush="#66FFFFFF" BorderThickness="1"
-                                    Foreground="#E6FFFFFF"
-                                    CornerRadius="6" Padding="13,6" FontSize="12" />
-                          </WrapPanel>
-                        </StackPanel>
-                      </Border>
 
-                      <!-- D-pad / keyboard focus ring (visible only on keyboard/remote focus). -->
-                      <Border Classes="tile-focus-ring" IsHitTestVisible="False" />
-                    </Grid>
-                  </DataTemplate>
-                </ContentControl.ContentTemplate>
-              </ContentControl>
-            </Grid>
-          </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
+                            <!-- Listen toggle (Phase 17): makes this tile the single audio source. -->
+                            <Button Classes="tile-action"
+                                    Classes.listening="{Binding IsListening}"
+                                    Command="{Binding ToggleListenCommand}"
+                                    IsVisible="{Binding AudioAvailable}"
+                                    ToolTip.Tip="{Binding [CameraPage.Tooltip.Listen], Source={x:Static svc:Localizer.Instance}}">
+                              <Viewbox Width="14" Height="14"
+                                       Stretch="Uniform"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                  <Path Classes="lucide" Stretch="None" StrokeThickness="2"
+                                        Data="{StaticResource IconVolume}"
+                                        Stroke="White"
+                                        IsVisible="{Binding IsListening}" />
+                                  <Path Classes="lucide" Stretch="None" StrokeThickness="2"
+                                        Data="{StaticResource IconVolumeMuted}"
+                                        Stroke="White"
+                                        IsVisible="{Binding !IsListening}" />
+                                </Canvas>
+                              </Viewbox>
+                            </Button>
+                          </StackPanel>
+
+                          <DockPanel Grid.Column="1" LastChildFill="True" IsHitTestVisible="False"
+                                     VerticalAlignment="Bottom">
+                            <Border DockPanel.Dock="Left" Classes="tile-pill"
+                                    HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                    MaxWidth="110"
+                                    Margin="0,0,4,0"
+                                    IsVisible="{Binding HasDetections}">
+                              <TextBlock Text="{Binding DetectionCounter}" Foreground="White"
+                                         FontSize="11" FontWeight="Medium"
+                                         TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </Border>
+
+                            <Border Classes="tile-stats"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                    IsVisible="{Binding HasStats}">
+                              <TextBlock Text="{Binding StatsLabel}"
+                                         FontFamily="{StaticResource FontMono}" FontSize="9.5"
+                                         TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </Border>
+                          </DockPanel>
+                        </Grid>
+
+                        <!-- Brief "captured" flash. -->
+                        <Border IsVisible="{Binding SnapshotFlash}" Background="#50FFFFFF"
+                                IsHitTestVisible="False" />
+
+                        <!-- Connecting / reconnecting dim overlay with spinner. -->
+                        <Border IsVisible="{Binding IsConnecting}" Background="#CC000000">
+                          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
+                            <ProgressBar IsIndeterminate="True" Width="110" />
+                            <TextBlock Text="{Binding ConnectingLabel}"
+                                       Foreground="#F2FFFFFF"
+                                       FontSize="{StaticResource FontSizeSm}"
+                                       HorizontalAlignment="Center" />
+                          </StackPanel>
+                        </Border>
+
+                        <!-- Interactive error cell — reason + Retry / Close. -->
+                        <Border IsVisible="{Binding IsFailed}" Background="#D9000000">
+                          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                      Spacing="8" Margin="12" MaxWidth="320">
+                            <Path Classes="lucide" Data="{StaticResource IconPlugOff}"
+                                  Stroke="{StaticResource DangerBrush}" Width="26" Height="26"
+                                  HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding [Stream.Disconnected], Source={x:Static svc:Localizer.Instance}}"
+                                       Foreground="White"
+                                       FontSize="{StaticResource FontSizeBase}"
+                                       FontWeight="Medium"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding ErrorDetail}"
+                                       Foreground="#E6FFFFFF"
+                                       FontFamily="{StaticResource FontMono}"
+                                       FontSize="11"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       HorizontalAlignment="Center" />
+                            <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8"
+                                       HorizontalAlignment="Center" Margin="0,4,0,0">
+                              <Button Content="{Binding [Common.Retry], Source={x:Static svc:Localizer.Instance}}"
+                                      Command="{Binding RetryCommand}"
+                                      Background="{StaticResource AccentBrush}" Foreground="White"
+                                      CornerRadius="6" Padding="13,6" FontSize="12" />
+                              <Button Classes="tile-scrim-outline"
+                                      Command="{Binding ToggleListenCommand}"
+                                      IsVisible="{Binding IsListening}"
+                                      ToolTip.Tip="{Binding [CameraPage.Tooltip.Mute], Source={x:Static svc:Localizer.Instance}}"
+                                      Padding="11,6">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                  <Path Classes="lucide" Data="{StaticResource IconVolumeMuted}"
+                                        Stroke="White" Width="13" Height="13" VerticalAlignment="Center" />
+                                  <TextBlock Text="{Binding [CameraPage.Tooltip.Mute], Source={x:Static svc:Localizer.Instance}}"
+                                             VerticalAlignment="Center" />
+                                </StackPanel>
+                              </Button>
+                              <Button Classes="tile-scrim-outline"
+                                      Content="{Binding [Common.Close], Source={x:Static svc:Localizer.Instance}}"
+                                      Command="{Binding CloseCommand}"
+                                      Padding="13,6" />
+                            </WrapPanel>
+                          </StackPanel>
+                        </Border>
+
+                        <!-- D-pad / keyboard focus ring (visible only on keyboard/remote focus). -->
+                        <Border Classes="tile-focus-ring" IsHitTestVisible="False" />
+                      </Grid>
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
 
     <!-- Pager: < 1 2 3 > — pages of the active layout (LayoutSize² per page). -->
-    <Border Grid.Row="4"
+    <Border Grid.Row="3"
             IsVisible="{Binding HasMultiplePages}"
             HorizontalAlignment="Center"
-            Margin="0,12,0,0">
+            Margin="0,8,0,0">
       <StackPanel Orientation="Horizontal" Spacing="4">
         <Button Command="{Binding PrevPageCommand}"
                 IsEnabled="{Binding CanPrevPage}"

@@ -1,10 +1,90 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!-- Grid slot container: separates adjacent dark feeds and frames empty cells. -->
+  <!-- Toolbar card & unified secondary controls (distinct from AccentBrush primary states). -->
+  <Style Selector="Border.grid-toolbar">
+    <Setter Property="Background" Value="{StaticResource Bg2Brush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderWeakBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="10,6" />
+  </Style>
+
+  <Style Selector="Border.segmented.grid-segmented">
+    <Setter Property="Background" Value="{StaticResource Bg1Brush}" />
+    <Setter Property="Height" Value="32" />
+  </Style>
+
+  <Style Selector="Button.grid-tool, ToggleButton.grid-tool">
+    <Setter Property="Background" Value="{StaticResource Bg1Brush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderMediumBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.grid-tool-icon, ToggleButton.grid-tool-icon">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Button.grid-tool:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.grid-tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Bg3Brush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderMediumBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{StaticResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.grid-tool:pressed /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.grid-tool:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Bg3Brush}" />
+  </Style>
+  <Style Selector="ToggleButton.grid-tool:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource AccentTintBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{StaticResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.grid-tool:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource AccentTintBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{StaticResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.grid-tool Path.lucide, ToggleButton.grid-tool Path.lucide">
+    <Setter Property="Stroke" Value="{StaticResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.grid-tool:checked Path.lucide">
+    <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+  </Style>
+
+  <Style Selector="ComboBox.grid-tool-combo">
+    <Setter Property="Background" Value="{StaticResource Bg1Brush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderMediumBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinWidth" Value="64" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- Recessed grid workspace well for Light/Dark surface separation around tiles. -->
+  <Style Selector="Border.grid-workspace">
+    <Setter Property="Background" Value="{StaticResource Bg0Brush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderWeakBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="6" />
+  </Style>
+
+  <!-- Grid slot container: separates adjacent feeds and frames empty cells. -->
   <Style Selector="Border.grid-slot">
     <Setter Property="Margin" Value="4" />
-    <Setter Property="Background" Value="{StaticResource Bg0Brush}" />
+    <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{StaticResource BorderMediumBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
@@ -15,8 +95,19 @@
     <Setter Property="Background" Value="{StaticResource Bg1Brush}" />
   </Style>
 
-  <!-- Suppress Fluent's rectangular focus adorner; tile-focus-ring draws our rounded ring. -->
+  <Style Selector="Border.tile-empty-badge">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Background" Value="{StaticResource Bg0Brush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderWeakBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <!-- Occupied tile matte stays dark in Light mode so letterboxed streams never show #e8eaed.
+       Suppress Fluent's rectangular focus adorner; tile-focus-ring draws our rounded ring. -->
   <Style Selector="Grid.tile-host">
+    <Setter Property="Background" Value="#0B0D10" />
     <Setter Property="FocusAdorner" Value="{x:Null}" />
   </Style>
 
@@ -41,16 +132,34 @@
     <Setter Property="IsVisible" Value="True" />
   </Style>
 
-  <!-- Dark translucent pill over live video; stays legible in both Light and Dark themes. -->
+  <!-- Translucent pill over live video; stays legible in both Light and Dark themes. -->
   <Style Selector="Border.tile-pill">
-    <Setter Property="Background" Value="#99000000" />
-    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="#AD000000" />
+    <Setter Property="CornerRadius" Value="5" />
     <Setter Property="Padding" Value="6,2" />
   </Style>
 
   <Style Selector="Border.tile-badge">
-    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="CornerRadius" Value="5" />
     <Setter Property="Padding" Value="6,2" />
+  </Style>
+
+  <!-- Quiet telemetry pill at rest; elevates on hover/focus without dropping below 4.5:1. -->
+  <Style Selector="Border.tile-stats">
+    <Setter Property="Background" Value="#A6000000" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="5,2" />
+  </Style>
+  <Style Selector="Border.tile-stats TextBlock">
+    <Setter Property="Foreground" Value="#E0FFFFFF" />
+  </Style>
+  <Style Selector="Grid.tile-host:pointerover Border.tile-stats,
+                   Grid.tile-host:focus-within Border.tile-stats">
+    <Setter Property="Background" Value="#CC000000" />
+  </Style>
+  <Style Selector="Grid.tile-host:pointerover Border.tile-stats TextBlock,
+                   Grid.tile-host:focus-within Border.tile-stats TextBlock">
+    <Setter Property="Foreground" Value="White" />
   </Style>
 
   <!-- Circular overlay icon button (Snapshot, Listen). 28px keeps dense-grid bars unclipped. -->
@@ -87,6 +196,27 @@
   <Style Selector="Button.tile-action.listening:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderBrush" Value="White" />
     <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <!-- Secondary buttons on dark video scrims; keeps light-invariant contrast on hover/press. -->
+  <Style Selector="Button.tile-scrim-outline">
+    <Setter Property="Background" Value="#33000000" />
+    <Setter Property="BorderBrush" Value="#80FFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.tile-scrim-outline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#26FFFFFF" />
+    <Setter Property="BorderBrush" Value="White" />
+    <Setter Property="TextElement.Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.tile-scrim-outline:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#3DFFFFFF" />
+    <Setter Property="BorderBrush" Value="White" />
+    <Setter Property="TextElement.Foreground" Value="White" />
   </Style>
 
 </Styles>
