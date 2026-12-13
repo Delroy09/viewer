@@ -43,17 +43,17 @@
   <Grid Classes="page-root" RowDefinitions="Auto,Auto,*,Auto" b:Adaptive.CompactBelow="700">
 
     <!-- Consolidated toolbar: title + layouts (left), view mode + grid size + tools (right). -->
-    <Border Grid.Row="0" Classes="grid-toolbar" Margin="0,0,0,8">
-      <Grid Classes="toolbar-bar" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
-            b:Adaptive.CompactBelow="820">
-        <Grid Classes="toolbar-left" ColumnDefinitions="Auto,Auto,*" VerticalAlignment="Center">
-          <TextBlock Grid.Column="0"
-                     Text="{Binding Title}"
-                     FontSize="{StaticResource FontSizeLg}"
-                     FontWeight="SemiBold"
-                     Foreground="{StaticResource TextPrimaryBrush}"
-                     TextTrimming="CharacterEllipsis"
-                     VerticalAlignment="Center" />
+    <Grid Grid.Row="0" Classes="toolbar-bar" Margin="0,0,0,14"
+          ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+          b:Adaptive.CompactBelow="820">
+      <Grid Classes="toolbar-left" ColumnDefinitions="Auto,Auto,*" VerticalAlignment="Center">
+        <TextBlock Grid.Column="0"
+                   Text="{Binding Title}"
+                   FontSize="{StaticResource FontSizeXl}"
+                   FontWeight="SemiBold"
+                   Foreground="{StaticResource TextPrimaryBrush}"
+                   TextTrimming="CharacterEllipsis"
+                   VerticalAlignment="Center" />
 
           <Border Grid.Column="1" Width="1" Height="18" Margin="10,0"
                   VerticalAlignment="Center"
@@ -66,7 +66,7 @@
               <ItemsControl ItemsSource="{Binding Layouts}" x:CompileBindings="False">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" Spacing="4" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" />
                   </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -77,8 +77,8 @@
                             AttachedToVisualTree="OnTabAttached"
                             input:DragDrop.AllowDrop="True"
                             Cursor="Hand"
-                            Height="32"
-                            Padding="10,0" CornerRadius="6"
+                            Height="34"
+                            Padding="10,0" CornerRadius="8"
                             BorderBrush="{StaticResource BorderMediumBrush}" BorderThickness="1">
                       <Border.Background>
                         <MultiBinding Converter="{x:Static conv:LayoutTabBrushConverter.Instance}">
@@ -156,7 +156,7 @@
           </ScrollViewer>
         </Grid>
 
-        <WrapPanel Classes="toolbar-actions" Orientation="Horizontal" ItemSpacing="6" LineSpacing="6"
+        <WrapPanel Classes="toolbar-actions" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8"
                    VerticalAlignment="Center">
           <!-- Multi-select toggle (camera-actions). -->
           <ToggleButton Classes="grid-tool"
@@ -301,8 +301,7 @@
             </Button>
           </StackPanel>
         </WrapPanel>
-      </Grid>
-    </Border>
+    </Grid>
 
     <!-- Action bar (camera-actions). Visible while picking cameras; runs a
          global SSH action across the selection. -->
@@ -371,17 +370,16 @@
       </WrapPanel>
     </Border>
 
-    <!-- Recessed workspace tray for clear Light/Dark surface hierarchy -->
-    <Border Grid.Row="2" Classes="grid-workspace">
-      <ItemsControl ItemsSource="{Binding Slots}" x:CompileBindings="False">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <UniformGrid Columns="{Binding Columns}" Rows="{Binding Rows}" />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate>
-            <Border Classes="grid-slot"
+    <!-- Unboxed camera grid sitting directly on Bg1Brush -->
+    <ItemsControl Grid.Row="2" ItemsSource="{Binding Slots}" x:CompileBindings="False">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <UniformGrid Columns="{Binding Columns}" Rows="{Binding Rows}" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Border Classes="grid-slot"
                     input:DragDrop.AllowDrop="True"
                     AttachedToVisualTree="OnSlotAttached">
               <Grid>
@@ -390,10 +388,11 @@
                         IsVisible="{Binding ., Converter={x:Static ObjectConverters.IsNull}}">
                   <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
                     <Border Classes="tile-empty-badge" HorizontalAlignment="Center">
-                      <Path Classes="lucide" Data="{StaticResource IconVideoCam}"
-                            Stroke="{StaticResource TextSecondaryBrush}"
-                            Width="16" Height="16" Opacity="0.8"
-                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      <Viewbox Height="18" HorizontalAlignment="Center" Stretch="Uniform" VerticalAlignment="Center" Width="18">
+                        <Canvas Height="24" Width="24">
+                          <Path Classes="lucide" Data="{StaticResource IconVideoCam}" Opacity="0.85" Stretch="None" Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="1.75" />
+                        </Canvas>
+                      </Viewbox>
                     </Border>
                     <TextBlock Text="{Binding [Grid.EmptySlot], Source={x:Static svc:Localizer.Instance}}"
                                HorizontalAlignment="Center"
@@ -431,33 +430,6 @@
                                                    SourceAspect="{Binding SourceAspect}"
                                                    IsHitTestVisible="False" />
 
-                        <!-- Top and bottom edge gradient scrims keep overlays crisp without boxy cards. -->
-                        <Border VerticalAlignment="Top" Height="52" IsHitTestVisible="False">
-                          <Border.Background>
-                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                              <GradientStop Color="#CC000000" Offset="0" />
-                              <GradientStop Color="#AD000000" Offset="0.45" />
-                              <GradientStop Color="#00000000" Offset="1" />
-                            </LinearGradientBrush>
-                          </Border.Background>
-                        </Border>
-                        <Border VerticalAlignment="Bottom" Height="44" IsHitTestVisible="False">
-                          <Border.Background>
-                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                              <GradientStop Color="#00000000" Offset="0" />
-                              <GradientStop Color="#73000000" Offset="0.45" />
-                              <GradientStop Color="#BF000000" Offset="1" />
-                            </LinearGradientBrush>
-                          </Border.Background>
-                        </Border>
-
-                        <!-- Selection highlight ring (camera-actions multi-select). -->
-                        <Border IsVisible="{Binding IsSelected}" IsHitTestVisible="False"
-                                BorderBrush="{StaticResource AccentBrush}" BorderThickness="3"
-                                CornerRadius="7">
-                          <Border Background="{StaticResource AccentBrush}" Opacity="0.18" CornerRadius="5" />
-                        </Border>
-
                         <!-- Center select indicator, shown only in selection mode. -->
                         <Panel IsVisible="{Binding IsSelectionMode}" IsHitTestVisible="False"
                                HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -478,9 +450,11 @@
                               ColumnDefinitions="*,Auto" ColumnSpacing="6"
                               IsHitTestVisible="False">
                           <StackPanel Grid.Column="0" Spacing="4" HorizontalAlignment="Left">
-                            <TextBlock Text="{Binding Name}" Foreground="White"
-                                       FontSize="12.5" FontWeight="SemiBold"
-                                       TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            <Border Classes="tile-pill" HorizontalAlignment="Left">
+                              <TextBlock Text="{Binding Name}" Foreground="White"
+                                         FontSize="12" FontWeight="SemiBold"
+                                         TextTrimming="CharacterEllipsis" MaxLines="1" />
+                            </Border>
                             <Border Classes="tile-badge" Background="{StaticResource AccentBrush}"
                                     HorizontalAlignment="Left"
                                     IsVisible="{Binding ShowPathBadge}">
@@ -632,6 +606,18 @@
                           </StackPanel>
                         </Border>
 
+                        <!-- Rounded 1px frame drawn above video/overlays so opaque feeds never clip corners. -->
+                        <Border Classes="tile-frame" CornerRadius="8" BorderThickness="1"
+                                BorderBrush="{StaticResource BorderMediumBrush}"
+                                IsHitTestVisible="False" />
+
+                        <!-- Selection highlight ring (camera-actions multi-select). -->
+                        <Border IsVisible="{Binding IsSelected}" IsHitTestVisible="False"
+                                BorderBrush="{StaticResource AccentBrush}" BorderThickness="3"
+                                CornerRadius="8">
+                          <Border Background="{StaticResource AccentBrush}" Opacity="0.18" CornerRadius="5" />
+                        </Border>
+
                         <!-- D-pad / keyboard focus ring (visible only on keyboard/remote focus). -->
                         <Border Classes="tile-focus-ring" IsHitTestVisible="False" />
                       </Grid>
@@ -642,8 +628,7 @@
             </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </Border>
+    </ItemsControl>
 
     <!-- Pager: < 1 2 3 > — pages of the active layout (LayoutSize² per page). -->
     <Border Grid.Row="3"

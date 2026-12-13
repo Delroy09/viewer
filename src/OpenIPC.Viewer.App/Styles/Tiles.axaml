@@ -1,27 +1,27 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!-- Toolbar card & unified secondary controls (distinct from AccentBrush primary states). -->
-  <Style Selector="Border.grid-toolbar">
-    <Setter Property="Background" Value="{StaticResource Bg2Brush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource BorderWeakBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="10" />
-    <Setter Property="Padding" Value="10,6" />
-  </Style>
-
+  <!-- Unified toolbar controls on Bg1Brush (distinct from AccentBrush primary states). -->
   <Style Selector="Border.segmented.grid-segmented">
-    <Setter Property="Background" Value="{StaticResource Bg1Brush}" />
-    <Setter Property="Height" Value="32" />
+    <Setter Property="Background" Value="{StaticResource Bg2Brush}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Height" Value="34" />
+  </Style>
+  <Style Selector="Border.segmented.grid-segmented RadioButton.segment">
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.segmented.grid-segmented RadioButton.segment /template/ Border#root">
+    <Setter Property="CornerRadius" Value="6" />
   </Style>
 
   <Style Selector="Button.grid-tool, ToggleButton.grid-tool">
-    <Setter Property="Background" Value="{StaticResource Bg1Brush}" />
+    <Setter Property="Background" Value="{StaticResource Bg2Brush}" />
     <Setter Property="BorderBrush" Value="{StaticResource BorderMediumBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="Height" Value="32" />
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="MinHeight" Value="34" />
     <Setter Property="MinWidth" Value="0" />
     <Setter Property="Padding" Value="10,0" />
     <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
@@ -30,7 +30,7 @@
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.grid-tool-icon, ToggleButton.grid-tool-icon">
-    <Setter Property="Width" Value="32" />
+    <Setter Property="Width" Value="34" />
     <Setter Property="Padding" Value="0" />
   </Style>
   <Style Selector="Button.grid-tool:pointerover /template/ ContentPresenter#PART_ContentPresenter,
@@ -61,45 +61,42 @@
   </Style>
 
   <Style Selector="ComboBox.grid-tool-combo">
-    <Setter Property="Background" Value="{StaticResource Bg1Brush}" />
+    <Setter Property="Background" Value="{StaticResource Bg2Brush}" />
     <Setter Property="BorderBrush" Value="{StaticResource BorderMediumBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="Height" Value="32" />
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="MinHeight" Value="34" />
     <Setter Property="MinWidth" Value="64" />
     <Setter Property="Padding" Value="8,0" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
-
-  <!-- Recessed grid workspace well for Light/Dark surface separation around tiles. -->
-  <Style Selector="Border.grid-workspace">
-    <Setter Property="Background" Value="{StaticResource Bg0Brush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource BorderWeakBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="12" />
-    <Setter Property="Padding" Value="6" />
+  <Style Selector="ComboBox.grid-tool-combo:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="{StaticResource Bg3Brush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderMediumBrush}" />
   </Style>
 
-  <!-- Grid slot container: separates adjacent feeds and frames empty cells. -->
+  <!-- Grid slot container: pure rounded clipping shell separating adjacent cells. -->
   <Style Selector="Border.grid-slot">
     <Setter Property="Margin" Value="4" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="{StaticResource BorderMediumBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="ClipToBounds" Value="True" />
   </Style>
 
   <Style Selector="Border.tile-empty">
-    <Setter Property="Background" Value="{StaticResource Bg1Brush}" />
+    <Setter Property="Background" Value="{StaticResource Bg2Brush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderMediumBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
   </Style>
 
   <Style Selector="Border.tile-empty-badge">
-    <Setter Property="Width" Value="36" />
-    <Setter Property="Height" Value="36" />
-    <Setter Property="CornerRadius" Value="18" />
-    <Setter Property="Background" Value="{StaticResource Bg0Brush}" />
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Background" Value="{StaticResource Bg1Brush}" />
     <Setter Property="BorderBrush" Value="{StaticResource BorderWeakBrush}" />
     <Setter Property="BorderThickness" Value="1" />
   </Style>
@@ -111,11 +108,18 @@
     <Setter Property="FocusAdorner" Value="{x:Null}" />
   </Style>
 
-  <!-- Hover and keyboard / Android TV D-pad ring on occupied tiles only (never empty slots). -->
-  <Style Selector="Border.tile-focus-ring">
+  <Style Selector="Border.tile-frame">
     <Setter Property="BorderBrush" Value="{StaticResource BorderMediumBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+
+  <!-- Hover and keyboard / Android TV D-pad ring on occupied tiles only (never empty slots).
+       Matches CornerRadius="8" of tile-frame at rest/hover so corners never pinch or clip. -->
+  <Style Selector="Border.tile-focus-ring">
+    <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="CornerRadius" Value="8" />
     <Setter Property="IsVisible" Value="False" />
   </Style>
   <Style Selector="Grid.tile-host:pointerover Border.tile-focus-ring">
@@ -134,24 +138,24 @@
 
   <!-- Translucent pill over live video; stays legible in both Light and Dark themes. -->
   <Style Selector="Border.tile-pill">
-    <Setter Property="Background" Value="#AD000000" />
-    <Setter Property="CornerRadius" Value="5" />
-    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="Background" Value="#B3000000" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="7,2" />
   </Style>
 
   <Style Selector="Border.tile-badge">
-    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="CornerRadius" Value="6" />
     <Setter Property="Padding" Value="6,2" />
   </Style>
 
   <!-- Quiet telemetry pill at rest; elevates on hover/focus without dropping below 4.5:1. -->
   <Style Selector="Border.tile-stats">
     <Setter Property="Background" Value="#A6000000" />
-    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="CornerRadius" Value="6" />
     <Setter Property="Padding" Value="5,2" />
   </Style>
   <Style Selector="Border.tile-stats TextBlock">
-    <Setter Property="Foreground" Value="#E0FFFFFF" />
+    <Setter Property="Foreground" Value="#E6FFFFFF" />
   </Style>
   <Style Selector="Grid.tile-host:pointerover Border.tile-stats,
                    Grid.tile-host:focus-within Border.tile-stats">
